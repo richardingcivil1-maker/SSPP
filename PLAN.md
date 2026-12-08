@@ -319,9 +319,12 @@ Anotado el 08-12-2026. Richard eligió partir con 1, 2 y 19 (hechos en v1.5.0, v
 - [ ] Excel: separar la ficha (PROYECTO : …) en columnas para que los dos puntos queden alineados.
 
 ## Herramientas de trabajo
-- [ ] Conectar la cuenta de GitHub (richardingcivil1-maker) a Claude, en la configuración de claude.ai.
-  Así el código vive en un repositorio y cualquier chat lo toma desde ahí, sin pasar zips de un lado
-  a otro. Claude guía el paso a paso cuando llegue el momento. (Anotado el 08-12-2026)
+- [x] GitHub conectado a Claude (08-12-2026). Repositorio privado richardingcivil1-maker/SSPP,
+  rama `main`, desde v1.5.5. Forma de trabajo desde ahora:
+  1. Claude hace los cambios en el repositorio (cada versión queda como un commit con su descripción).
+  2. Richard, en VS Code, presiona "Sincronizar cambios" (o Pull) para bajar la versión nueva.
+  3. Se siguen entregando zips solo si Richard los pide.
+  Las carpetas antiguas con zips quedan como respaldo.
 
 ## En pausa
 - Conexión con IA (API de Claude o modelo local): descartada por ahora para no generar gasto.
