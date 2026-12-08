@@ -1,6 +1,6 @@
 """SSPP — Sistema de Presupuesto y Especificaciones Técnicas."""
 
-__version__ = "1.5.6"
+__version__ = "1.5.7"
 
 
 def carpeta_programa():

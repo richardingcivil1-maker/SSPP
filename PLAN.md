@@ -268,7 +268,7 @@ Anotado el 08-12-2026. Richard eligió partir con 1, 2 y 19 (hechos en v1.5.0, v
 ## Seguridad del trabajo
 1. [x] ✅ Autoguardado y recuperación tras un corte o cierre inesperado. (v1.5.0)
 2. [x] ✅ Respaldos automáticos `.bak` de las últimas versiones guardadas. (v1.5.0)
-3. [ ] Botón "Buscar actualización" desde GitHub. (Medio)
+3. [x] ✅ (v1.5.7) Buscar actualización desde GitHub: aviso al abrir + Ayuda → Buscar actualizaciones / Volver a la versión anterior.
 
 ## Presupuesto y cantidades
 4. [ ] ⏸ Memoria de cubicación por partida (largo × ancho × alto × n°), exportable como anexo. (Medio)
@@ -445,3 +445,13 @@ a anexos…) y se puede cambiar.
 - Primera versión entregada por GitHub (Sincronizar en VS Code).
 - Ayuda → Acerca de SSPP ahora muestra la carpeta desde donde se abrió el programa
   (C:\SSPP-git = copia de GitHub; otra carpeta = copia antigua).
+
+# v1.5.7 — Aviso de actualizaciones (08-12-2026)
+- Al abrir, SSPP revisa en segundo plano (sin demorar la apertura) si hay una versión nueva en GitHub.
+  Si la hay, muestra qué cambió y pregunta "Actualizar ahora" o "Después". Nunca actualiza sin permiso.
+- Al actualizar: pide guardar si hay cambios, baja la versión, y SSPP se cierra y vuelve a abrir solo
+  (con ejecutar.bat, que instala librerías nuevas si hacen falta) con el mismo proyecto abierto.
+- Ayuda → Buscar actualizaciones… (a mano), Avisar de actualizaciones al abrir (se puede apagar) y
+  Volver a la versión anterior… (si una versión sale mala; esa versión no se vuelve a ofrecer, las siguientes sí).
+- Sin internet o sin Git, no pasa nada: abre la versión que hay.
+- Pruebas: 30 automáticas (1 nueva, con repositorios git de prueba).

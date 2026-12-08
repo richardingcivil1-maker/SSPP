@@ -8,7 +8,7 @@ import json
 import os
 from html import escape
 
-from PySide6.QtCore import QSettings, QTimer, QBuffer, QByteArray, QDate, QEvent, QMimeData, QIODevice, QObject, QSize, Qt, QUrl
+from PySide6.QtCore import QSettings, QTimer, QBuffer, QByteArray, QDate, QEvent, QMimeData, QIODevice, QObject, QSize, Qt, QUrl, Signal
 from PySide6.QtGui import QAction, QBrush, QColor, QDesktopServices, QIcon, QImage, QKeySequence, QPixmap
 from PySide6.QtWidgets import (QAbstractItemView, QApplication, QCheckBox, QFrame, QMenu, QStackedWidget, QToolButton, QSizePolicy, QButtonGroup, QComboBox, QDateEdit,
                                QDialog, QDialogButtonBox, QDoubleSpinBox, QFileDialog,
@@ -183,6 +183,21 @@ def _envolver(w):
     return w
 
 
+class _AvisoActualizacion(QObject):
+    """Busca actualizaciones en un hilo aparte, para no demorar la apertura de SSPP."""
+    encontrada = Signal(dict)
+
+    def buscar(self, omitir: str = ""):
+        import threading
+
+        def trabajo():
+            from . import actualizar
+            info = actualizar.buscar(omitir=omitir)
+            if info:
+                self.encontrada.emit(info)
+        threading.Thread(target=trabajo, daemon=True).start()
+
+
 class VentanaPrincipal(QMainWindow):
     def __init__(self, ruta_inicial: str | None = None):
         super().__init__()
@@ -238,6 +253,11 @@ class VentanaPrincipal(QMainWindow):
         else:
             self._cargar_en_pantalla()
             self._reiniciar_historial()
+        # Actualizaciones desde GitHub (Plan 03, punto 3): revisa en segundo plano al abrir
+        self._avisador = _AvisoActualizacion(self)
+        self._avisador.encontrada.connect(self._ofrecer_actualizacion)
+        if self._buscar_al_abrir() and QApplication.platformName() != "offscreen":
+            QTimer.singleShot(2500, lambda: self._buscar_actualizacion(manual=False))
 
     # ------------------------------------------------------------------ menús
     def _menus(self):
@@ -314,6 +334,19 @@ class VentanaPrincipal(QMainWindow):
         a_at.setShortcut(QKeySequence("F1"))
         a_at.triggered.connect(self._mostrar_atajos)
         ayuda.addAction(a_at)
+        ayuda.addSeparator()
+        a_bus = QAction("Buscar actualizaciones…", self)
+        a_bus.triggered.connect(lambda: self._buscar_actualizacion(manual=True))
+        ayuda.addAction(a_bus)
+        self.a_buscar_al_abrir = QAction("Avisar de actualizaciones al abrir", self, checkable=True)
+        self.a_buscar_al_abrir.setChecked(self._buscar_al_abrir())
+        self.a_buscar_al_abrir.toggled.connect(
+            lambda v: QSettings("SSPP", "SSPP").setValue("buscarActualizaciones", bool(v)))
+        ayuda.addAction(self.a_buscar_al_abrir)
+        a_vol = QAction("Volver a la versión anterior…", self)
+        a_vol.triggered.connect(self._volver_version_anterior)
+        ayuda.addAction(a_vol)
+        ayuda.addSeparator()
         a = QAction("Acerca de SSPP", self)
         a.triggered.connect(lambda: QMessageBox.about(
             self, "Acerca de SSPP",
@@ -1674,6 +1707,95 @@ class VentanaPrincipal(QMainWindow):
         self._cargar_en_pantalla(0)
         self.paginas.setCurrentIndex(PAG_PARTIDAS)
         self.statusBar().showMessage(f"{len(nuevos)} partidas importadas desde Word — Ctrl+Z para deshacer", 5000)
+
+    # ====================================================== actualizaciones (Plan 03, punto 3)
+    @staticmethod
+    def _buscar_al_abrir() -> bool:
+        v = QSettings("SSPP", "SSPP").value("buscarActualizaciones", True)
+        return v not in (False, "false", "0", 0)
+
+    def _buscar_actualizacion(self, manual: bool):
+        from . import actualizar
+        if not actualizar.disponible():
+            if manual:
+                QMessageBox.information(
+                    self, "Buscar actualizaciones",
+                    "Esta copia de SSPP no está conectada a GitHub (o falta Git), así que no puede "
+                    f"actualizarse sola.\n\nCarpeta del programa: {carpeta_programa()}")
+            return
+        if manual:
+            QApplication.setOverrideCursor(Qt.WaitCursor)
+            try:
+                info = actualizar.buscar(omitir=QSettings("SSPP", "SSPP").value("omitirCommit", "") or "")
+            finally:
+                QApplication.restoreOverrideCursor()
+            if info:
+                self._ofrecer_actualizacion(info)
+            else:
+                QMessageBox.information(self, "Buscar actualizaciones",
+                                        f"Ya tienes la última versión (SSPP {__version__}), "
+                                        "o no hay conexión a internet.")
+            return
+        self._avisador.buscar(QSettings("SSPP", "SSPP").value("omitirCommit", "") or "")
+
+    def _ofrecer_actualizacion(self, info: dict):
+        from . import actualizar
+        nueva = info.get("version") or "nueva"
+        cambios = "".join(f"<li>{escape(c)}</li>" for c in info.get("cambios", [])[:12])
+        caja = QMessageBox(self)
+        caja.setWindowTitle("Actualización disponible")
+        caja.setIcon(QMessageBox.Information)
+        caja.setText(f"<b>Hay una versión nueva de SSPP: {escape(nueva)}</b> "
+                     f"(tienes la {escape(__version__)}).<br><br>Qué cambió:<ul>{cambios}</ul>"
+                     "Para actualizar, SSPP se cerrará y se volverá a abrir solo "
+                     "(si hay cambios sin guardar, primero te preguntará).")
+        b_si = caja.addButton("Actualizar ahora", QMessageBox.AcceptRole)
+        caja.addButton("Después", QMessageBox.RejectRole)
+        caja.exec()
+        if caja.clickedButton() is not b_si:
+            return
+        if not self._confirmar_descarte():
+            return
+        ok, msg, previo = actualizar.actualizar()
+        if not ok:
+            QMessageBox.warning(self, "Actualización", msg)
+            return
+        cfg = QSettings("SSPP", "SSPP")
+        cfg.setValue("commitAnterior", previo)
+        cfg.setValue("omitirCommit", "")
+        ruta = self.ruta
+        self.modificado = False
+        actualizar.reiniciar(ruta)
+        self.close()
+
+    def _volver_version_anterior(self):
+        from . import actualizar
+        cfg = QSettings("SSPP", "SSPP")
+        previo = cfg.value("commitAnterior", "") or ""
+        if not actualizar.disponible() or not previo:
+            QMessageBox.information(self, "Volver a la versión anterior",
+                                    "No hay una versión anterior registrada. Esta opción queda "
+                                    "disponible después de actualizar desde SSPP.")
+            return
+        ver = actualizar.version_de(carpeta_programa(), previo) or "anterior"
+        r = QMessageBox.question(
+            self, "Volver a la versión anterior",
+            f"¿Volver a SSPP {ver}? Tus proyectos no se tocan; solo cambia el programa.\n\n"
+            "No se te volverá a ofrecer la versión actual; sí las que salgan después.\n"
+            "SSPP se cerrará y se volverá a abrir.")
+        if r != QMessageBox.Yes or not self._confirmar_descarte():
+            return
+        actual = actualizar.commit_actual(carpeta_programa())
+        ok, msg = actualizar.volver_a(None, previo)
+        if not ok:
+            QMessageBox.warning(self, "Volver a la versión anterior", msg)
+            return
+        cfg.setValue("omitirCommit", actual)
+        cfg.setValue("commitAnterior", "")
+        ruta = self.ruta
+        self.modificado = False
+        actualizar.reiniciar(ruta)
+        self.close()
 
     def closeEvent(self, ev):
         if self._confirmar_descarte():

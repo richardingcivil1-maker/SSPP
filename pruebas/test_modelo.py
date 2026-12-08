@@ -492,3 +492,54 @@ def test_firma_minuta_respuesta(tmp_path):
     assert ob.firmante(d, r)["cargo"] == "Director SECPLAN"
     ob.exportar_pdf(d, r, str(tmp_path / "f.pdf"))
     assert "OTRA PERSONA" in ob.texto_de_pdf(str(tmp_path / "f.pdf"))
+
+
+def test_actualizar_desde_github(tmp_path):
+    """Plan 03, punto 3: detectar versión nueva, actualizar y volver a la anterior."""
+    import shutil
+    import subprocess
+    import pytest
+    from sspp import actualizar
+    if shutil.which("git") is None:
+        pytest.skip("git no está instalado")
+
+    def git(carpeta, *a):
+        subprocess.run(["git", "-C", str(carpeta), "-c", "user.name=t", "-c", "user.email=t@t",
+                        *a], check=True, capture_output=True)
+
+    remoto = tmp_path / "remoto.git"
+    subprocess.run(["git", "init", "--bare", "-b", "main", str(remoto)], check=True, capture_output=True)
+    dev = tmp_path / "dev"
+    subprocess.run(["git", "clone", str(remoto), str(dev)], check=True, capture_output=True)
+    (dev / "sspp").mkdir()
+    (dev / "sspp" / "__init__.py").write_text('__version__ = "1.0.0"\n')
+    git(dev, "checkout", "-b", "main")
+    git(dev, "add", "-A")
+    git(dev, "commit", "-m", "v1.0.0")
+    git(dev, "push", "origin", "main")
+    prog = tmp_path / "prog"
+    subprocess.run(["git", "clone", str(remoto), str(prog)], check=True, capture_output=True)
+
+    assert actualizar.disponible(str(prog))
+    assert actualizar.buscar(str(prog)) is None          # al día
+    v1 = actualizar.commit_actual(str(prog))
+
+    (dev / "sspp" / "__init__.py").write_text('__version__ = "1.1.0"\n')
+    git(dev, "commit", "-am", "v1.1.0: botón nuevo")
+    git(dev, "push", "origin", "main")
+
+    info = actualizar.buscar(str(prog))
+    assert info and info["version"] == "1.1.0" and info["version_actual"] == "1.0.0"
+    assert info["cambios"] == ["v1.1.0: botón nuevo"]
+    ok, msg, previo = actualizar.actualizar(str(prog))
+    assert ok and previo == v1
+    assert '1.1.0' in (prog / "sspp" / "__init__.py").read_text()
+    assert actualizar.buscar(str(prog)) is None
+
+    # Volver a la anterior y no volver a ofrecer la versión rechazada
+    nuevo = actualizar.commit_actual(str(prog))
+    ok, msg = actualizar.volver_a(str(prog), previo)
+    assert ok and '1.0.0' in (prog / "sspp" / "__init__.py").read_text()
+    assert actualizar.buscar(str(prog), omitir=nuevo) is None
+    assert actualizar.buscar(str(prog))["version"] == "1.1.0"
+    assert not actualizar.disponible(str(tmp_path))
