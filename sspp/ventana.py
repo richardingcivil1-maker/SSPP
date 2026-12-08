@@ -18,7 +18,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QApplication, QCheckBox, QFram
                                QTableWidget, QTableWidgetItem, QTableWidgetSelectionRange,
                                QTextBrowser, QVBoxLayout, QWidget)
 
-from . import __version__, biblioteca, estilo, gantt, modelo, numeracion, papel, pdf, respaldo
+from . import carpeta_programa, __version__, biblioteca, estilo, gantt, modelo, numeracion, papel, pdf, respaldo
 from .historial import Historial
 
 CARPETA_RECURSOS = os.path.join(os.path.dirname(__file__), "recursos")
@@ -318,7 +318,8 @@ class VentanaPrincipal(QMainWindow):
         a.triggered.connect(lambda: QMessageBox.about(
             self, "Acerca de SSPP",
             f"<b>SSPP {__version__}</b><br>Sistema de Presupuesto y Especificaciones Técnicas.<br><br>"
-            "Guarda en el mismo formato JSON que SIGO."))
+            "Guarda en el mismo formato JSON que SIGO.<br><br>"
+            f"Carpeta del programa:<br>{carpeta_programa()}"))
         ayuda.addAction(a)
 
     # ------------------------------------------------------- barra lateral

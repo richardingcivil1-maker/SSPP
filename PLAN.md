@@ -440,3 +440,8 @@ a anexos…) y se puede cambiar.
 - Título por defecto: "Presupuesto oficial estimativo" (decidido por Richard: es el nombre real).
 - Proyectos guardados con el título antiguo por defecto ("Presupuesto estimativo de obra") pasan solos al nuevo
   al abrirlos. Si se escribió otro título a mano en Datos y logos, se respeta.
+
+# v1.5.6 — Saber qué copia está abierta (08-12-2026)
+- Primera versión entregada por GitHub (Sincronizar en VS Code).
+- Ayuda → Acerca de SSPP ahora muestra la carpeta desde donde se abrió el programa
+  (C:\SSPP-git = copia de GitHub; otra carpeta = copia antigua).
