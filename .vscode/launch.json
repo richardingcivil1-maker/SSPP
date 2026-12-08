@@ -1,0 +1,25 @@
+{
+  // F5 = abrir SSPP (con depurador). Ctrl+F5 = abrir SSPP sin depurador.
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Abrir SSPP",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "sspp",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "justMyCode": true
+    },
+    {
+      "name": "Abrir SSPP con el proyecto de ejemplo",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "sspp",
+      "args": ["ejemplos/proyecto_ejemplo.json"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "justMyCode": true
+    }
+  ]
+}

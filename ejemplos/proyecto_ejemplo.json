@@ -1,0 +1,158 @@
+{
+  "proyecto": {
+    "nombre": "PROYECTO DE EJEMPLO — SEDE SOCIAL",
+    "mandante": "Ilustre Municipalidad de Purranque",
+    "fecha": "2026-12-07",
+    "profesional": "Richard Aguilar Hinostroza",
+    "contrato": "",
+    "ggPct": 10,
+    "utPct": 15,
+    "ivaPct": 19,
+    "montoDisponible": 30000000,
+    "logo": null,
+    "firmas": [
+      {
+        "id": "f_1796678354775_g5drb9",
+        "nombre": "RICHARD AGUILAR HINOSTROZA",
+        "cargo": "ING. CIVIL EN OBRAS CIVILES – APOYO SECPLAN",
+        "enPresupuesto": true,
+        "enEett": false,
+        "enGantt": false,
+        "enApu": false
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "it_1796678354775_85wz7e",
+      "codigo": "A",
+      "nombre": "GENERALIDADES",
+      "unidad": "",
+      "cantidad": null,
+      "valorUnitario": null,
+      "descripcion": "Las presentes especificaciones técnicas se refieren a la construcción de una sede social.\nSe aplicará la normativa vigente.",
+      "imagenes": [],
+      "ganttSemanas": [],
+      "ganttPred": "",
+      "apu": [],
+      "nota": ""
+    },
+    {
+      "id": "it_1796678354775_9la29i",
+      "codigo": "A.1",
+      "nombre": "Normas aplicables",
+      "unidad": "",
+      "cantidad": null,
+      "valorUnitario": null,
+      "descripcion": "-\tNCh433 Of.1996 Mod. 2012 y DS61.\n-\tNCh1198:2024.",
+      "imagenes": [],
+      "ganttSemanas": [],
+      "ganttPred": "",
+      "apu": [],
+      "nota": ""
+    },
+    {
+      "id": "it_1796678354775_y2pfb9",
+      "codigo": "1",
+      "nombre": "OBRAS PRELIMINARES",
+      "unidad": "",
+      "cantidad": null,
+      "valorUnitario": null,
+      "descripcion": "",
+      "imagenes": [],
+      "ganttSemanas": [],
+      "ganttPred": "",
+      "apu": [],
+      "nota": ""
+    },
+    {
+      "id": "it_1796678354775_9ah1np",
+      "codigo": "1.1",
+      "nombre": "Instalación de faenas",
+      "unidad": "GL",
+      "cantidad": 1,
+      "valorUnitario": 1500000,
+      "descripcion": "Comprende bodega, servicios higiénicos y oficina de ITO.",
+      "imagenes": [],
+      "ganttSemanas": [],
+      "ganttPred": "",
+      "apu": [],
+      "nota": ""
+    },
+    {
+      "id": "it_1796678354775_njjulp",
+      "codigo": "1.2",
+      "nombre": "Trazados y niveles",
+      "unidad": "M2",
+      "cantidad": 120,
+      "valorUnitario": 1800,
+      "descripcion": "Se ejecutarán con nivel topográfico.",
+      "imagenes": [],
+      "ganttSemanas": [],
+      "ganttPred": "",
+      "apu": [],
+      "nota": ""
+    },
+    {
+      "id": "it_1796678354775_sukvcn",
+      "codigo": "2",
+      "nombre": "OBRA GRUESA",
+      "unidad": "",
+      "cantidad": null,
+      "valorUnitario": null,
+      "descripcion": "",
+      "imagenes": [],
+      "ganttSemanas": [],
+      "ganttPred": "",
+      "apu": [],
+      "nota": ""
+    },
+    {
+      "id": "it_1796678354775_sn0t7w",
+      "codigo": "2.1",
+      "nombre": "Excavaciones",
+      "unidad": "M3",
+      "cantidad": 35.5,
+      "valorUnitario": 12500,
+      "descripcion": "Hasta sello de fundación aprobado por el ITO.",
+      "imagenes": [],
+      "ganttSemanas": [],
+      "ganttPred": "",
+      "apu": [],
+      "nota": ""
+    },
+    {
+      "id": "it_1796678354775_8x026d",
+      "codigo": "2.2",
+      "nombre": "Hormigón de fundaciones G25",
+      "unidad": "M3",
+      "cantidad": 18.2,
+      "valorUnitario": 145000,
+      "descripcion": "Según planos de estructura.",
+      "imagenes": [],
+      "ganttSemanas": [],
+      "ganttPred": "",
+      "apu": [],
+      "nota": ""
+    }
+  ],
+  "sspp": {
+    "version": 1,
+    "documentos": {
+      "presupuesto": {
+        "papel": "oficio",
+        "orientacion": "vertical",
+        "anchoMm": 216,
+        "altoMm": 330,
+        "margenMm": 15
+      },
+      "eett": {
+        "papel": "oficio",
+        "orientacion": "vertical",
+        "anchoMm": 216,
+        "altoMm": 330,
+        "margenMm": 20
+      }
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  // Usa el Python de la carpeta .venv que creó ejecutar.bat
+  "python.defaultInterpreterPath": "${workspaceFolder}\\.venv\\Scripts\\python.exe",
+  "python.terminal.activateEnvironment": true,
+  "python.testing.pytestEnabled": true,
+  "python.testing.pytestArgs": ["pruebas"],
+  "files.exclude": { "**/__pycache__": true, ".venv": true, ".pytest_cache": true }
+}
