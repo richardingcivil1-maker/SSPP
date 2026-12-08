@@ -476,7 +476,7 @@ class PaginaObservaciones(QWidget):
     def editar_ronda(self):
         r = self._ronda()
         if r is None:
-            QMessageBox.information(self, "Observaciones", "Primero crea una ronda (botón «Nueva ronda»).")
+            QMessageBox.information(self, "Minuta Obs", "Primero crea una ronda (botón «Nueva ronda»).")
             return
         dlg = DialogoDatosRonda(self, r)
         if dlg.exec():

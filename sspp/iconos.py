@@ -22,7 +22,7 @@ SECCIONES = {
     "Especificaciones técnicas": ("file-text", False),
     "Carta Gantt": ("chart-bar", True),          # barras acostadas, como una carta Gantt
     "Documentos": ("folders", False),
-    "Observaciones": ("message-check", False),
+    "Minuta Obs": ("message-check", False),
 }
 TAMANO = 20
 

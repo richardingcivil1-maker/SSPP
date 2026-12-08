@@ -455,3 +455,7 @@ a anexos…) y se puede cambiar.
   Volver a la versión anterior… (si una versión sale mala; esa versión no se vuelve a ofrecer, las siguientes sí).
 - Sin internet o sin Git, no pasa nada: abre la versión que hay.
 - Pruebas: 30 automáticas (1 nueva, con repositorios git de prueba).
+
+# v1.5.8 — Nombre en la barra lateral (08-12-2026)
+- "Observaciones" pasa a llamarse "Minuta Obs" en la barra lateral (pedido de Richard).
+- Primera versión que llega con el aviso de actualización.

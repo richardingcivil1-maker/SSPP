@@ -387,7 +387,7 @@ class VentanaPrincipal(QMainWindow):
         self.grupo_nav = QButtonGroup(self)
         self.grupo_nav.setExclusive(True)
         for i, texto in enumerate(("Datos y logos", "Partidas y EETT", "Presupuesto",
-                                   "Especificaciones técnicas", "Carta Gantt", "Documentos", "Observaciones")):
+                                   "Especificaciones técnicas", "Carta Gantt", "Documentos", "Minuta Obs")):
             b = QPushButton("  " + texto)
             b.setObjectName("nav")
             b.setCheckable(True)
