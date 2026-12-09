@@ -483,3 +483,9 @@ a anexos…) y se puede cambiar.
   texto 10 justificado, mismo interlineado, misma línea azul bajo el título y la ficha del proyecto en columna.
 - El Word lleva ahora el mismo pie de página que el PDF ("EETT — proyecto" y "Página N").
 - Presupuesto: el Word tiene el mismo aire en las filas que el PDF, el mismo tamaño de logo y el mismo pie.
+
+# v1.6.2 — Portada del Word igual a la del PDF (09-12-2026)
+- El logo de la portada no salía en el Word: el interlineado "exacto" lo recortaba. Ahora es "múltiple"
+  (también evita que se recorten las imágenes dentro de las EETT).
+- La portada del Word se arma con las mismas medidas que la del PDF (espacios según el alto de la hoja,
+  líneas al 85 % del ancho, ficha centrada en letra 10, mismos tamaños de letra). Vale para EETT y presupuesto.

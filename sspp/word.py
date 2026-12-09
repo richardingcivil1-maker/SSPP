@@ -360,26 +360,67 @@ def _linea(doc, color="000000", grosor="8"):
 
 
 def _portada(doc, datos, titulo, util_mm):
+    """Portada con las mismas medidas que la del PDF (pdf._portada): logos · título · PROYECTO ·
+    ficha · mes y año. Los espacios se calculan con el alto útil de la hoja, igual que en el PDF."""
+    from docx.enum.table import WD_TABLE_ALIGNMENT
     from docx.enum.text import WD_BREAK
+    from docx.shared import Mm, Pt
     from .pdf import mes_anio
     p = datos["proyecto"]
-    _fila_logos(doc, datos, util_mm, 32)
-    _parrafo(doc, titulo.upper(), True, 20, True, antes=110, despues=2)
-    _linea(doc)
-    _parrafo(doc, "PROYECTO:", True, 15, True, antes=60)
+    sec = doc.sections[0]
+    alto_util = (sec.page_height - sec.top_margin - sec.bottom_margin) / 36000      # en mm
+    pt = 72 / 25.4                                                                  # mm → pt
+
+    def linea(antes_mm=0):
+        par = _parrafo(doc, "", antes=antes_mm * pt, despues=0)
+        sangria = Mm(util_mm * 0.075)
+        par.paragraph_format.left_indent = par.paragraph_format.right_indent = sangria
+        par.paragraph_format.line_spacing = Pt(2)
+        _borde_abajo(par)
+
+    if datos["proyecto"].get("logo") or datos["proyecto"].get("logo2"):
+        _fila_logos(doc, datos, util_mm, 30)
+    else:
+        _parrafo(doc, "", despues=30 * pt)
+    t1 = _parrafo(doc, titulo.upper(), True, 20, True, antes=alto_util * 0.16 * pt, despues=3 * pt)
+    t1.paragraph_format.line_spacing = Pt(24)
+    linea()
+    _parrafo(doc, "PROYECTO:", True, 15, True, antes=alto_util * 0.10 * pt, despues=3 * pt)
     nombre = (p.get("nombre") or "").upper()
-    _parrafo(doc, f"“{nombre}”" if nombre else "", True, 16, True, color="1F6FB5", despues=50)
+    pn = _parrafo(doc, f"“{nombre}”" if nombre else "", True, 16, True, color="1F6FB5",
+                  despues=alto_util * 0.08 * pt)
+    pn.paragraph_format.line_spacing = Pt(21)
     ficha = [(e, p.get(k)) for e, k in (("REGIÓN", "region"), ("PROVINCIA", "provincia"), ("COMUNA", "comuna"),
                                          ("PROYECTISTA", "profesional"), ("MANDANTE", "mandante"),
                                          ("VERSIÓN", "version")) if p.get(k)]
     if ficha:
         t = doc.add_table(rows=len(ficha), cols=3)
         for i, (e, v) in enumerate(ficha):
-            t.cell(i, 0).text, t.cell(i, 1).text, t.cell(i, 2).text = e, ":", str(v).upper()
-        _anchos(t, [35, 8, util_mm * 0.85 - 43])
-    _linea(doc)
-    _parrafo(doc, mes_anio(p.get("fecha")), True, 13, True, antes=6)
+            for c, txt in zip(t.rows[i].cells, (e, ":", str(v).upper())):
+                par = c.paragraphs[0]
+                par.paragraph_format.space_before = Pt(1)
+                par.paragraph_format.space_after = Pt(1)
+                par.paragraph_format.line_spacing = Pt(13)
+                par.add_run(txt).font.size = Pt(10)
+        _margenes_celda(t, 0, 0, 0)
+        _anchos(t, [32, 8, util_mm * 0.85 - 40])
+        t.alignment = WD_TABLE_ALIGNMENT.CENTER
+    linea(4)
+    pm = _parrafo(doc, mes_anio(p.get("fecha")), True, 13, True, antes=5 * pt)
+    pm.paragraph_format.line_spacing = Pt(16)
     doc.add_paragraph().add_run().add_break(WD_BREAK.PAGE)
+
+
+def _borde_abajo(par, color="000000", grosor="6"):
+    from docx.oxml import OxmlElement
+    from docx.oxml.ns import qn
+    ppr = par._p.get_or_add_pPr()
+    bdr = OxmlElement("w:pBdr")
+    b = OxmlElement("w:bottom")
+    for k, v in (("val", "single"), ("sz", grosor), ("space", "1"), ("color", color)):
+        b.set(qn("w:" + k), v)
+    bdr.append(b)
+    ppr.append(bdr)
 
 
 def _indice_word(doc):
@@ -826,7 +867,9 @@ def exportar_eett(datos: dict, ruta: str) -> None:
     normal = doc.styles["Normal"]
     normal.font.size = Pt(ESTILO_EETT["cuerpo"])
     normal.paragraph_format.space_after = Pt(4)
-    normal.paragraph_format.line_spacing = Pt(13)          # mismo interlineado que el PDF
+    # Interlineado como el PDF (13 pt con letra 10). Se usa «múltiple» y no «exacto»: con exacto
+    # Word recorta las imágenes (el logo de la portada no se veía).
+    normal.paragraph_format.line_spacing = 1.13
     portada = bool(datos[modelo.CLAVE_SSPP].get("portada", {}).get("eett"))
     _encabezado_ratio(doc, datos, util, portada)          # el logo va en el encabezado de cada hoja
     doc.sections[0].bottom_margin = doc.sections[0].bottom_margin + Mm(4)

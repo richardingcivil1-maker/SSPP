@@ -7,7 +7,7 @@ técnicas (EETT)** de un proyecto, y exportarlos a PDF **eligiendo el tamaño de
 Guarda los proyectos en el mismo formato `.json` que el respaldo de SIGO, así que se
 puede abrir una copia de SIGO en SSPP y viceversa (menú *Archivo → Exportar copia para SIGO*).
 
-**Versión 1.6.1** — Plan 01 y Plan 02 completos + Plan 03 (1, 2 y 19): autoguardado, respaldos .bak y Observaciones
+**Versión 1.6.2** — Plan 01 y Plan 02 completos + Plan 03 (1, 2 y 19): autoguardado, respaldos .bak y Observaciones
 
 | Sección (barra lateral) | Qué hace |
 |---|---|
