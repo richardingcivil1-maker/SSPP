@@ -30,6 +30,14 @@ FONDO_TITULO = colors.HexColor("#E8EDF4")
 # ---------------------------------------------------------------------------
 # Estilos
 # ---------------------------------------------------------------------------
+# Formato común de las EETT para PDF y Word (v1.6.1, pedido de Richard: que salgan iguales).
+# h = (tamaño, ¿cursiva?, color) por nivel de título.
+ESTILO_EETT = {"cuerpo": 10, "h": [(11, False, "1F3A5F"), (10, False, "000000"), (10, True, "000000")]}
+ENC_ARRIBA_MM = 10      # distancia del encabezado al borde superior de la hoja
+ENC_ALTO_MM = 18        # alto del encabezado (logo)
+ENC_TOP_MM = ENC_ARRIBA_MM + ENC_ALTO_MM + 5      # margen superior mínimo cuando hay encabezado
+
+
 def _estilos():
     return {
         "titulo": ParagraphStyle("titulo", fontName=fuentes.f("negrita"), fontSize=14,
@@ -43,14 +51,15 @@ def _estilos():
                                 leading=10.5, alignment=TA_RIGHT),
         "cab": ParagraphStyle("cab", fontName=fuentes.f("negrita"), fontSize=8, leading=10,
                               textColor=colors.white, alignment=TA_CENTER),
-        "h0": ParagraphStyle("h0", fontName=fuentes.f("negrita"), fontSize=10.5, leading=13,
-                             spaceBefore=8, spaceAfter=3, textColor=AZUL),
-        "h1": ParagraphStyle("h1", fontName=fuentes.f("negrita"), fontSize=9.5, leading=12,
-                             spaceBefore=6, spaceAfter=2),
-        "h2": ParagraphStyle("h2", fontName=fuentes.f("negrita_cursiva"), fontSize=9.5,
-                             leading=12, spaceBefore=4, spaceAfter=2),
-        "cuerpo": ParagraphStyle("cuerpo", fontName=fuentes.f("normal"), fontSize=9.5, leading=12.5,
-                                 alignment=TA_JUSTIFY, spaceAfter=4),
+        # Mismos tamaños que el Word (v1.6.1): títulos 11/10/10, texto 10, Arial
+        "h0": ParagraphStyle("h0", fontName=fuentes.f("negrita"), fontSize=ESTILO_EETT["h"][0][0],
+                             leading=14, spaceBefore=10, spaceAfter=3, textColor=AZUL),
+        "h1": ParagraphStyle("h1", fontName=fuentes.f("negrita"), fontSize=ESTILO_EETT["h"][1][0],
+                             leading=12.5, spaceBefore=6, spaceAfter=2),
+        "h2": ParagraphStyle("h2", fontName=fuentes.f("negrita_cursiva"), fontSize=ESTILO_EETT["h"][2][0],
+                             leading=12.5, spaceBefore=4, spaceAfter=2),
+        "cuerpo": ParagraphStyle("cuerpo", fontName=fuentes.f("normal"), fontSize=ESTILO_EETT["cuerpo"],
+                                 leading=13, alignment=TA_JUSTIFY, spaceAfter=4),
         "pie_img": ParagraphStyle("pie_img", fontName=fuentes.f("cursiva"), fontSize=8,
                                   leading=10, textColor=GRIS, alignment=TA_CENTER),
         "firma_n": ParagraphStyle("firma_n", fontName=fuentes.f("negrita"), fontSize=8.5,
@@ -177,7 +186,42 @@ def _portada(datos, titulo, ancho_util, alto_util):
     return bloque
 
 
-def _encabezado(datos, titulo, est, ancho_util, portada=False, alto_util=0, con_logos=False):
+def textos_encabezado(datos) -> list[str]:
+    """Las dos líneas del encabezado de página de las EETT (título y nombre del proyecto)."""
+    nombre = (datos["proyecto"].get("nombre") or "").strip()
+    lineas = [modelo.encabezado_eett(datos)] + ([nombre] if nombre else [])
+    return [x.rstrip() if x.rstrip().endswith(".") else x.rstrip() + "." for x in lineas]
+
+
+def _dibujar_encabezado(canvas, doc, datos):
+    """Encabezado de página (igual al del Word): texto | línea gris | logo."""
+    ancho, alto = doc.pagesize
+    util = ancho - doc.leftMargin - doc.rightMargin
+    izq = util * 0.62
+    y0 = alto - ENC_ARRIBA_MM * mm - ENC_ALTO_MM * mm         # parte de abajo de la franja
+    est = ParagraphStyle("enc", fontName=fuentes.f("negrita_cursiva"), fontSize=9, leading=11,
+                         alignment=TA_CENTER)
+    par = Paragraph("<br/>".join(escape(x) for x in textos_encabezado(datos)), est)
+    _, h = par.wrap(izq - 4 * mm, ENC_ALTO_MM * mm)
+    par.drawOn(canvas, doc.leftMargin + 2 * mm, y0 + (ENC_ALTO_MM * mm - h) / 2)
+    canvas.setStrokeColor(colors.HexColor("#808080"))
+    canvas.setLineWidth(1.5)
+    xl = doc.leftMargin + izq
+    canvas.line(xl, y0, xl, y0 + ENC_ALTO_MM * mm)
+    logos = logos_del_proyecto(datos)
+    if logos and "," in logos[0]:
+        try:
+            lector = ImageReader(io.BytesIO(base64.b64decode(logos[0].split(",", 1)[1])))
+            w, h = lector.getSize()
+            esc = min((util - izq - 8 * mm) / w, ENC_ALTO_MM * mm / h)
+            canvas.drawImage(lector, xl + 3 * mm, y0 + (ENC_ALTO_MM * mm - h * esc) / 2,
+                             w * esc, h * esc, mask="auto")
+        except Exception:  # noqa: BLE001
+            pass
+
+
+def _encabezado(datos, titulo, est, ancho_util, portada=False, alto_util=0, con_logos=False,
+                logos_arriba=True):
     """Inicio del documento. Con portada: portada + título. Sin portada: logos + título + datos."""
     p = datos["proyecto"]
     tit = _p(titulo.upper(), est["titulo"])
@@ -194,7 +238,7 @@ def _encabezado(datos, titulo, est, ancho_util, portada=False, alto_util=0, con_
         return (_portada(datos, titulo, ancho_util, alto_util) + ([logos, Spacer(1, 4 * mm)] if logos else [])
                 + [t, Spacer(1, 5 * mm)])
     salida = []
-    logos = fila_logos(datos, ancho_util)
+    logos = fila_logos(datos, ancho_util) if logos_arriba else None
     if logos:
         salida += [logos, Spacer(1, 4 * mm)]
     filas = []
@@ -487,14 +531,15 @@ def generar_eett(datos: dict, ruta: str, registro: dict | None = None) -> None:
     cfg = datos[modelo.CLAVE_SSPP]
     conf = cfg["documentos"]["eett"]
     ancho, alto = medidas_mm(conf)
-    margen = float(conf.get("margenMm") or 15) * mm
+    margen = float(conf.get("margenMm") or 20) * mm
     doc = _DocConIndice(ruta, pagesize=(ancho * mm, alto * mm), leftMargin=margen, rightMargin=margen,
-                        topMargin=margen, bottomMargin=margen + 4 * mm)
+                        topMargin=max(margen, ENC_TOP_MM * mm), bottomMargin=margen + 4 * mm)
     ancho_util = ancho * mm - 2 * margen
     est = _estilos()
     portada = bool(cfg.get("portada", {}).get("eett"))
     con_indice = bool(cfg.get("indice", {}).get("eett", True))
-    historia = _encabezado(datos, "Especificaciones técnicas", est, ancho_util, portada, doc.height)
+    historia = _encabezado(datos, "Especificaciones técnicas", est, ancho_util, portada, doc.height,
+                           logos_arriba=False)      # el logo va en el encabezado de cada hoja
     if con_indice:
         if portada:     # después de la portada y antes del título del documento
             k = next(i for i, x in enumerate(historia) if isinstance(x, PageBreak)) + 1
@@ -528,7 +573,16 @@ def generar_eett(datos: dict, ruta: str, registro: dict | None = None) -> None:
 
     historia += _firmas(datos, "enEett", est, ancho_util)
     nombre = datos["proyecto"].get("nombre") or ""
-    pie1, pie = _pie_pagina("EETT — " + nombre, portada), _pie_pagina("EETT — " + nombre)
+    pie_1, pie_n = _pie_pagina("EETT — " + nombre, portada), _pie_pagina("EETT — " + nombre)
+
+    def pie1(canvas, d):
+        pie_1(canvas, d)
+        if not portada:
+            _dibujar_encabezado(canvas, d, datos)
+
+    def pie(canvas, d):
+        pie_n(canvas, d)
+        _dibujar_encabezado(canvas, d, datos)
     if con_indice:
         doc.multiBuild(historia, onFirstPage=pie1, onLaterPages=pie)
     else:

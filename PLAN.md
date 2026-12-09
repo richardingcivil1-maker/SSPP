@@ -475,3 +475,11 @@ a anexos…) y se puede cambiar.
   Generales"; ej. "... Generales Estructura").
 - La fila de logos de arriba de la primera hoja se quita (el logo ya va en el encabezado). La portada no cambia.
 - Pruebas: 32 automáticas (1 nueva).
+
+# v1.6.1 — PDF y Word con el mismo formato (09-12-2026)
+- Pedido de Richard: que el PDF y el Word salgan iguales.
+- EETT: el PDF ahora lleva el mismo encabezado de página que el Word (título + proyecto | línea gris | logo)
+  y ya no pone el logo arriba de la primera hoja. Ambos usan Arial: títulos 11 (azul) / 10 / 10 cursiva,
+  texto 10 justificado, mismo interlineado, misma línea azul bajo el título y la ficha del proyecto en columna.
+- El Word lleva ahora el mismo pie de página que el PDF ("EETT — proyecto" y "Página N").
+- Presupuesto: el Word tiene el mismo aire en las filas que el PDF, el mismo tamaño de logo y el mismo pie.

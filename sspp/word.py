@@ -305,7 +305,7 @@ def _encabezado_presupuesto(doc, datos, titulo, util_mm):
         if len(logos) > k:
             par = celda.paragraphs[0]
             par.alignment = al
-            _imagen(par.add_run(), logos[k], 36, 26)
+            _imagen(par.add_run(), logos[k], 40, 30)   # mismo tamaño que el PDF
     centro = t.cell(0, 1)
     par = centro.paragraphs[0]
     par.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -346,14 +346,14 @@ def _parrafo(doc, texto, negrita=False, tam=None, centro=False, color=None, ante
     return p
 
 
-def _linea(doc):
+def _linea(doc, color="000000", grosor="8"):
     from docx.oxml import OxmlElement
     from docx.oxml.ns import qn
     p = doc.add_paragraph()
     ppr = p._p.get_or_add_pPr()
     bdr = OxmlElement("w:pBdr")
     b = OxmlElement("w:bottom")
-    for k, v in (("val", "single"), ("sz", "8"), ("space", "1"), ("color", "000000")):
+    for k, v in (("val", "single"), ("sz", grosor), ("space", "1"), ("color", color)):
         b.set(qn("w:" + k), v)
     bdr.append(b)
     ppr.append(bdr)
@@ -422,9 +422,10 @@ def _encabezado_ratio(doc, datos, util_mm, portada):
     from docx.oxml import OxmlElement
     from docx.oxml.ns import qn
     from docx.shared import Mm, Pt
-    from .pdf import logos_del_proyecto
+    from .pdf import ENC_ALTO_MM, ENC_ARRIBA_MM, ENC_TOP_MM, logos_del_proyecto, textos_encabezado
     sec = doc.sections[0]
-    sec.header_distance = Mm(10)
+    sec.header_distance = Mm(ENC_ARRIBA_MM)
+    sec.top_margin = max(sec.top_margin, Mm(ENC_TOP_MM))
     sec.different_first_page_header_footer = bool(portada)
     enc = sec.header
     par0 = enc.paragraphs[0]
@@ -445,16 +446,15 @@ def _encabezado_ratio(doc, datos, util_mm, portada):
     for k, v in (("val", "single"), ("sz", "12"), ("space", "0"), ("color", "808080")):
         izq.set(qn("w:" + k), v)
     bordes.insert(0, izq)
-    nombre = (datos["proyecto"].get("nombre") or "").strip()
-    lineas = [modelo.encabezado_eett(datos)] + ([nombre] if nombre else [])
+    lineas = textos_encabezado(datos)
     texto = t.cell(0, 0).paragraphs[0]
     texto.alignment = WD_ALIGN_PARAGRAPH.CENTER
     texto.paragraph_format.space_after = Pt(0)
+    texto.paragraph_format.line_spacing = 1.0
     for i, linea in enumerate(lineas):
         if i:
             texto.add_run().add_break()
-        linea = linea.rstrip()
-        r = texto.add_run(linea if linea.endswith(".") else linea + ".")
+        r = texto.add_run(linea)
         r.bold = r.italic = True
         r.font.size = Pt(9)
     logos = logos_del_proyecto(datos)
@@ -462,12 +462,63 @@ def _encabezado_ratio(doc, datos, util_mm, portada):
         pl = t.cell(0, 1).paragraphs[0]
         pl.paragraph_format.left_indent = Mm(3)
         pl.paragraph_format.space_after = Pt(0)
-        _imagen(pl.add_run(), logos[0], util_mm - izq_mm - 8, 18)
+        pl.paragraph_format.line_spacing = 1.0
+        _imagen(pl.add_run(), logos[0], util_mm - izq_mm - 8, ENC_ALTO_MM)
     _anchos(t, [izq_mm, util_mm - izq_mm])
     # El párrafo vacío que trae el encabezado queda después de la tabla, como separación
     enc._element.remove(par0._p)
     enc._element.append(par0._p)
     par0.paragraph_format.space_after = Pt(0)
+    par0.paragraph_format.line_spacing = 1.0
+
+
+def _pie_word(doc, texto, util_mm, portada):
+    """Pie de página igual al del PDF: texto a la izquierda y «Página N» a la derecha, gris 7,5."""
+    from docx.enum.text import WD_TAB_ALIGNMENT
+    from docx.oxml import OxmlElement
+    from docx.oxml.ns import qn
+    from docx.shared import Mm, Pt, RGBColor
+    sec = doc.sections[0]
+    sec.different_first_page_header_footer = sec.different_first_page_header_footer or bool(portada)
+    par = sec.footer.paragraphs[0]
+    par.paragraph_format.tab_stops.add_tab_stop(Mm(util_mm), WD_TAB_ALIGNMENT.RIGHT)
+
+    def run(txt=None):
+        r = par.add_run(txt or "")
+        r.font.size = Pt(7.5)
+        r.font.color.rgb = RGBColor(0x6B, 0x72, 0x80)
+        return r
+    run(texto + "\tPágina ")
+    r = run()
+    for tipo, instr in (("begin", None), (None, "PAGE"), ("separate", None), (None, "1"), ("end", None)):
+        if tipo:
+            e = OxmlElement("w:fldChar")
+            e.set(qn("w:fldCharType"), tipo)
+        elif instr == "PAGE":
+            e = OxmlElement("w:instrText")
+            e.set(qn("xml:space"), "preserve")
+            e.text = " PAGE "
+        else:
+            e = OxmlElement("w:t")
+            e.text = instr
+        r._r.append(e)
+
+
+def _titulo_eett(doc, texto, nv):
+    """Título de partida con el mismo formato que el PDF (usa los estilos Título 1-3 para el índice)."""
+    from docx.shared import Pt, RGBColor
+    from .pdf import ESTILO_EETT
+    tam, cursiva, color = ESTILO_EETT["h"][nv]
+    h = doc.add_heading(level=nv + 1)
+    h.paragraph_format.space_before = Pt((10, 6, 4)[nv])
+    h.paragraph_format.space_after = Pt((3, 2, 2)[nv])
+    r = h.add_run(texto)
+    r.font.name = "Arial"
+    r.font.size = Pt(tam)
+    r.bold = True
+    r.italic = cursiva
+    r.font.color.rgb = RGBColor.from_string(color)
+    return h
 
 
 def _inicio(doc, datos, titulo, util_mm, portada, indice=False, logos_tras_portada=False,
@@ -482,7 +533,7 @@ def _inicio(doc, datos, titulo, util_mm, portada, indice=False, logos_tras_porta
     if indice:
         _indice_word(doc)
     _parrafo(doc, titulo.upper(), True, 14, color="1F3A5F", despues=2)
-    _linea(doc)
+    _linea(doc, "1F3A5F", "10")                    # igual que el PDF: línea azul bajo el título
     if not portada:
         for e, k in (("Proyecto", "nombre"), ("Mandante", "mandante"), ("Fecha", "fecha"),
                      ("Profesional", "profesional"), ("N° Contrato", "contrato")):
@@ -492,10 +543,16 @@ def _inicio(doc, datos, titulo, util_mm, portada, indice=False, logos_tras_porta
             if k == "fecha" and len(str(v)) == 10:
                 a, m, d = str(v).split("-")
                 v = f"{d}-{m}-{a}"
+            # Igual que el PDF: etiqueta en negrita y el dato alineado en una columna a 28 mm
+            from docx.shared import Mm, Pt
             par = doc.add_paragraph()
-            par.paragraph_format.space_after = __import__("docx.shared", fromlist=["Pt"]).Pt(0)
-            par.add_run(e + ": ").bold = True
-            par.add_run(str(v))
+            par.paragraph_format.space_after = Pt(0)
+            par.paragraph_format.line_spacing = Pt(11)
+            par.paragraph_format.tab_stops.add_tab_stop(Mm(28))
+            r = par.add_run(e + ":\t")
+            r.bold = True
+            r.font.size = Pt(8.5)
+            par.add_run(str(v)).font.size = Pt(9)
         doc.add_paragraph()
 
 
@@ -664,6 +721,22 @@ def exportar_presupuesto(datos: dict, ruta: str, sin_precios: bool = False) -> N
                 for par in c.paragraphs:
                     par.paragraph_format.keep_with_next = True
     _anchos(t, [util * f for f in (0.08, 0.43, 0.08, 0.12, 0.145, 0.145)])
+    # Mismo aire que el PDF: relleno de 2 pt arriba y abajo (4 pt en el encabezado y totales)
+    from docx.enum.table import WD_CELL_VERTICAL_ALIGNMENT
+    _margenes_celda(t, 2, 2, 4)
+    for k, fila in enumerate(t.rows):
+        for c in fila.cells:
+            c.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
+            for par in c.paragraphs:
+                par.paragraph_format.space_after = Pt(0)
+                par.paragraph_format.space_before = Pt(2 if k == 0 or k >= n_items else 0)
+                par.paragraph_format.line_spacing = Pt(10.5)
+                if k == 0 or k >= n_items:
+                    par.paragraph_format.space_after = Pt(2)
+    pie_txt = ("Itemizado — " if sin_precios else "Presupuesto — ") + (p.get("nombre") or "")
+    from docx.shared import Mm
+    doc.sections[0].bottom_margin = doc.sections[0].bottom_margin + Mm(4)
+    _pie_word(doc, pie_txt, util, bool(datos[modelo.CLAVE_SSPP].get("portada", {}).get("presupuesto")))
     if sin_precios:
         doc.add_paragraph()
         for e in ("Nombre o razón social del oferente:", "RUT:", "Representante legal:", "Firma:", "Fecha:"):
@@ -674,6 +747,23 @@ def exportar_presupuesto(datos: dict, ruta: str, sin_precios: bool = False) -> N
     else:
         _firmas(doc, datos, "enPresupuesto", util)
     doc.save(ruta)
+
+
+def _margenes_celda(tabla, arriba_pt=2, abajo_pt=2, lados_pt=4):
+    """Relleno interior de las celdas (como el «padding» del PDF)."""
+    from docx.oxml import OxmlElement
+    from docx.oxml.ns import qn
+    tblpr = tabla._tbl.tblPr
+    viejo = tblpr.find(qn("w:tblCellMar"))
+    if viejo is not None:
+        tblpr.remove(viejo)
+    mar = OxmlElement("w:tblCellMar")
+    for lado, pt in (("top", arriba_pt), ("left", lados_pt), ("bottom", abajo_pt), ("right", lados_pt)):
+        e = OxmlElement(f"w:{lado}")
+        e.set(qn("w:w"), str(int(pt * 20)))
+        e.set(qn("w:type"), "dxa")
+        mar.append(e)
+    tblpr.append(mar)
 
 
 def _tabla_word(doc, celdas, fmt, util_mm):
@@ -727,12 +817,20 @@ def _descripcion_word(doc, it, util_mm):
 
 def exportar_eett(datos: dict, ruta: str) -> None:
     docx = _docx()
-    from docx.shared import Pt
+    from docx.shared import Mm
     doc = docx.Document()
     conf = datos[modelo.CLAVE_SSPP]["documentos"]["eett"]
     util = _preparar(doc, conf)
+    from docx.shared import Pt
+    from .pdf import ESTILO_EETT
+    normal = doc.styles["Normal"]
+    normal.font.size = Pt(ESTILO_EETT["cuerpo"])
+    normal.paragraph_format.space_after = Pt(4)
+    normal.paragraph_format.line_spacing = Pt(13)          # mismo interlineado que el PDF
     portada = bool(datos[modelo.CLAVE_SSPP].get("portada", {}).get("eett"))
     _encabezado_ratio(doc, datos, util, portada)          # el logo va en el encabezado de cada hoja
+    doc.sections[0].bottom_margin = doc.sections[0].bottom_margin + Mm(4)
+    _pie_word(doc, "EETT — " + (datos["proyecto"].get("nombre") or ""), util, portada)
     _inicio(doc, datos, "Especificaciones técnicas", util, portada,
             indice=bool(datos[modelo.CLAVE_SSPP].get("indice", {}).get("eett", True)),
             logos_arriba=False)
@@ -743,10 +841,7 @@ def exportar_eett(datos: dict, ruta: str) -> None:
         titulo = f"{it.get('codigo', '')}  {it.get('nombre', '')}".strip()
         if it.get("unidad"):
             titulo += f"  ({it['unidad']})"
-        h = doc.add_heading(titulo, level=nv + 1)
-        for r in h.runs:
-            r.font.name = "Arial"
-            r.font.size = Pt((12, 11, 10)[nv])
+        _titulo_eett(doc, titulo, nv)
         _descripcion_word(doc, it, util)
         for im in it.get("imagenes") or []:
             par = doc.add_paragraph()
