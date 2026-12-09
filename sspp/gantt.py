@@ -1,4 +1,4 @@
-"""Carta Gantt: datos, PDF (A3 horizontal) y Excel, según el modelo del usuario
+"""Carta Gantt: datos, PDF (doble carta horizontal) y Excel, según el modelo del usuario
 (carta_gantt_reposicion_cancha_sintetica_estadio_cent.xlsx).
 
 Se guarda igual que SIGO: cada partida tiene `ganttSemanas` (lista de semanas
@@ -296,8 +296,11 @@ def generar_excel(datos: dict, ruta: str) -> None:
         img.width, img.height = img.width * esc, img.height * esc
         ws.add_image(img, get_column_letter(max(7, 6 + n - 6)) + "2" if k == 0 else "D2")
 
-    # Impresión: A3 horizontal, ajustado al ancho, encabezado repetido
-    ws.page_setup.paperSize = ws.PAPERSIZE_A3
+    # Impresión: el papel elegido para la Gantt (doble carta por defecto), horizontal,
+    # ajustado al ancho, encabezado repetido
+    from .excel import PAPEL_EXCEL
+    ws.page_setup.paperSize = PAPEL_EXCEL.get(
+        datos[modelo.CLAVE_SSPP]["documentos"]["gantt"].get("papel"), ws.PAPERSIZE_TABLOID)
     ws.page_setup.orientation = "landscape"
     ws.page_setup.fitToWidth = 1
     ws.page_setup.fitToHeight = 0

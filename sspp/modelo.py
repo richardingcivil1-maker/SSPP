@@ -59,8 +59,8 @@ def config_sspp_por_defecto() -> dict:
                             "anchoMm": 216, "altoMm": 330, "margenMm": 15},
             "eett": {"papel": "oficio", "orientacion": "vertical",
                      "anchoMm": 216, "altoMm": 330, "margenMm": 20},
-            "gantt": {"papel": "a3", "orientacion": "horizontal",
-                      "anchoMm": 420, "altoMm": 297, "margenMm": 10},
+            "gantt": {"papel": "doble_carta", "orientacion": "horizontal",
+                      "anchoMm": 432, "altoMm": 279, "margenMm": 10},
         },
         # Portada (decisión del usuario: disponible para EETT y Presupuesto)
         "portada": {"presupuesto": True, "eett": True},
@@ -182,6 +182,14 @@ def normalizar(datos: dict) -> dict:
             actual = docs.setdefault(doc, {})
             for k, v in conf.items():
                 actual.setdefault(k, v)
+        # v1.5.9: la Carta Gantt pasa de A3 a doble carta (pedido de Richard). Se cambia una sola
+        # vez; si después se elige A3 a mano, se respeta.
+        if not cfg.get("ganttDobleCarta"):
+            g = docs.get("gantt", {})
+            if g.get("papel") == "a3":
+                g["papel"] = "doble_carta"
+                g["anchoMm"], g["altoMm"] = 432, 279
+            cfg["ganttDobleCarta"] = True
     return datos
 
 

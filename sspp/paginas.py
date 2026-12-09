@@ -52,7 +52,7 @@ class PaginaGantt(QWidget):
         barra.addWidget(b_vp)
         b_xls = QPushButton("Exportar Excel…")
         b_xls.clicked.connect(lambda: self.v.exportar("gantt", "xlsx"))
-        b_pdf = QPushButton("Exportar PDF (A3)…")
+        b_pdf = QPushButton("Exportar PDF…")
         b_pdf.setObjectName("primario")
         b_pdf.clicked.connect(lambda: self.v.exportar("gantt", "pdf"))
         barra.addWidget(b_xls)

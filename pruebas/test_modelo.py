@@ -543,3 +543,24 @@ def test_actualizar_desde_github(tmp_path):
     assert actualizar.buscar(str(prog), omitir=nuevo) is None
     assert actualizar.buscar(str(prog))["version"] == "1.1.0"
     assert not actualizar.disponible(str(tmp_path))
+
+
+def test_gantt_doble_carta(tmp_path):
+    """v1.5.9: la Carta Gantt sale en doble carta (27,9 × 43,2 cm) horizontal."""
+    import copy
+    from sspp import gantt, modelo, papel
+    d = modelo.proyecto_en_blanco()
+    conf = d[modelo.CLAVE_SSPP]["documentos"]["gantt"]
+    assert papel.medidas_mm(conf) == (431.8, 279.4)
+    # Proyecto antiguo con A3 por defecto pasa a doble carta, una sola vez
+    viejo = copy.deepcopy(d)
+    viejo[modelo.CLAVE_SSPP]["documentos"]["gantt"]["papel"] = "a3"
+    viejo[modelo.CLAVE_SSPP].pop("ganttDobleCarta", None)
+    modelo.normalizar(viejo)
+    assert viejo[modelo.CLAVE_SSPP]["documentos"]["gantt"]["papel"] == "doble_carta"
+    viejo[modelo.CLAVE_SSPP]["documentos"]["gantt"]["papel"] = "a3"   # elegido a mano
+    modelo.normalizar(viejo)
+    assert viejo[modelo.CLAVE_SSPP]["documentos"]["gantt"]["papel"] == "a3"
+    import openpyxl
+    gantt.generar_excel(d, str(tmp_path / "g.xlsx"))
+    assert openpyxl.load_workbook(tmp_path / "g.xlsx").active.page_setup.paperSize == 3

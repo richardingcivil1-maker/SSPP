@@ -79,7 +79,7 @@ def ejecutar(carpeta: str | None = None) -> tuple[list[tuple[bool, str]], str]:
     paso("Copia para SIGO", lambda: modelo.exportar_para_sigo(d, r("prueba_SIGO.json")))
     paso("PDF Presupuesto", lambda: pdf.generar_presupuesto(d, r("Presupuesto.pdf")))
     paso("PDF EETT (portada, índice, tabla)", lambda: pdf.generar_eett(d, r("EETT.pdf")))
-    paso("PDF Carta Gantt A3", lambda: gantt.generar_pdf(d, r("Carta Gantt.pdf")))
+    paso("PDF Carta Gantt (doble carta)", lambda: gantt.generar_pdf(d, r("Carta Gantt.pdf")))
     paso("PDF Itemizado", lambda: pdf.generar_itemizado(d, r("Itemizado.pdf")))
     paso("Word Presupuesto", lambda: word.exportar_presupuesto(d, r("Presupuesto.docx")))
     paso("Word EETT", lambda: word.exportar_eett(d, r("EETT.docx")))

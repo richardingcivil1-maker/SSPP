@@ -11,7 +11,7 @@ AZUL = "1F3A5F"
 TITULO = "D9D9D9"
 SUBTITULO = "EFEFEF"
 # Códigos de tamaño de papel de Excel (Folio = 8,5 × 13 pulgadas = Oficio Chile)
-PAPEL_EXCEL = {"carta": 1, "legal": 5, "a4": 9, "a3": 8, "oficio": 14}
+PAPEL_EXCEL = {"carta": 1, "legal": 5, "a4": 9, "a3": 8, "oficio": 14, "doble_carta": 3}  # 3 = Tabloide 11 × 17 pulg.
 
 
 def _openpyxl():

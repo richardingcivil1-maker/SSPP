@@ -6,6 +6,7 @@ PAPELES = {
     "legal":  {"nombre": "Legal / Oficio EE.UU. (21,6 × 35,6 cm)", "ancho": 215.9, "alto": 355.6},
     "a4":     {"nombre": "A4 (21,0 × 29,7 cm)",              "ancho": 210.0, "alto": 297.0},
     "a3":     {"nombre": "A3 (29,7 × 42,0 cm)",              "ancho": 297.0, "alto": 420.0},
+    "doble_carta": {"nombre": "Doble carta (27,9 × 43,2 cm)", "ancho": 279.4, "alto": 431.8},
     "personalizado": {"nombre": "Personalizado…",            "ancho": None,  "alto": None},
 }
 

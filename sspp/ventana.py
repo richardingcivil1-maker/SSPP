@@ -456,7 +456,7 @@ class VentanaPrincipal(QMainWindow):
         menu = QMenu(b_pdf)
         for titulo, acciones in (
                 ("PDF", (("Presupuesto…", "presupuesto", "pdf"), ("Especificaciones técnicas…", "eett", "pdf"),
-                         ("Carta Gantt (A3)…", "gantt", "pdf"))),
+                         ("Carta Gantt…", "gantt", "pdf"))),
                 ("Word", (("Presupuesto…", "presupuesto", "docx"), ("Especificaciones técnicas…", "eett", "docx"))),
                 ("Excel", (("Presupuesto (con fórmulas)…", "presupuesto", "xlsx"), ("Carta Gantt…", "gantt", "xlsx"))),
                 ("Itemizado para licitación (sin precios)", (("PDF…", "itemizado", "pdf"), ("Word…", "itemizado", "docx"),

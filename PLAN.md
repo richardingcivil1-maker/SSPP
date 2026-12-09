@@ -459,3 +459,10 @@ a anexos…) y se puede cambiar.
 # v1.5.8 — Nombre en la barra lateral (08-12-2026)
 - "Observaciones" pasa a llamarse "Minuta Obs" en la barra lateral (pedido de Richard).
 - Primera versión que llega con el aviso de actualización.
+
+# v1.5.9 — Carta Gantt en doble carta (09-12-2026)
+- Nuevo tamaño de hoja "Doble carta (27,9 × 43,2 cm)", disponible en todos los documentos.
+- La Carta Gantt sale por defecto en doble carta horizontal (PDF y Excel; en Excel = Tabloide 11 × 17).
+- Proyectos que tenían la Gantt en A3 pasan solos a doble carta al abrirlos (una sola vez; si después
+  se elige A3 a mano, se respeta).
+- Pruebas: 31 automáticas (1 nueva).
