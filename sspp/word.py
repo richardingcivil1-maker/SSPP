@@ -413,13 +413,71 @@ def _indice_word(doc):
     doc.add_paragraph().add_run().add_break(WD_BREAK.PAGE)
 
 
-def _inicio(doc, datos, titulo, util_mm, portada, indice=False, logos_tras_portada=False):
+def _encabezado_ratio(doc, datos, util_mm, portada):
+    """Encabezado de página estilo RATIO (v1.6.0), en todas las hojas salvo la portada:
+    a la izquierda el título del documento y el nombre del proyecto (negrita cursiva, centrados);
+    una línea vertical gris; a la derecha el logo."""
+    from docx.enum.table import WD_CELL_VERTICAL_ALIGNMENT
+    from docx.enum.text import WD_ALIGN_PARAGRAPH
+    from docx.oxml import OxmlElement
+    from docx.oxml.ns import qn
+    from docx.shared import Mm, Pt
+    from .pdf import logos_del_proyecto
+    sec = doc.sections[0]
+    sec.header_distance = Mm(10)
+    sec.different_first_page_header_footer = bool(portada)
+    enc = sec.header
+    par0 = enc.paragraphs[0]
+    izq_mm = round(util_mm * 0.62, 1)
+    t = enc.add_table(rows=1, cols=2, width=Mm(util_mm))
+    for c in t.rows[0].cells:
+        _bordes(c, ninguno=True)
+        c.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
+    # Línea vertical gris entre el texto y el logo
+    tcpr = t.cell(0, 1)._tc.get_or_add_tcPr()
+    bordes = tcpr.find(qn("w:tcBorders"))
+    if bordes is None:
+        bordes = OxmlElement("w:tcBorders")
+        tcpr.append(bordes)
+    for viejo in bordes.findall(qn("w:left")):
+        bordes.remove(viejo)
+    izq = OxmlElement("w:left")
+    for k, v in (("val", "single"), ("sz", "12"), ("space", "0"), ("color", "808080")):
+        izq.set(qn("w:" + k), v)
+    bordes.insert(0, izq)
+    nombre = (datos["proyecto"].get("nombre") or "").strip()
+    lineas = [modelo.encabezado_eett(datos)] + ([nombre] if nombre else [])
+    texto = t.cell(0, 0).paragraphs[0]
+    texto.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    texto.paragraph_format.space_after = Pt(0)
+    for i, linea in enumerate(lineas):
+        if i:
+            texto.add_run().add_break()
+        linea = linea.rstrip()
+        r = texto.add_run(linea if linea.endswith(".") else linea + ".")
+        r.bold = r.italic = True
+        r.font.size = Pt(9)
+    logos = logos_del_proyecto(datos)
+    if logos:
+        pl = t.cell(0, 1).paragraphs[0]
+        pl.paragraph_format.left_indent = Mm(3)
+        pl.paragraph_format.space_after = Pt(0)
+        _imagen(pl.add_run(), logos[0], util_mm - izq_mm - 8, 18)
+    _anchos(t, [izq_mm, util_mm - izq_mm])
+    # El párrafo vacío que trae el encabezado queda después de la tabla, como separación
+    enc._element.remove(par0._p)
+    enc._element.append(par0._p)
+    par0.paragraph_format.space_after = Pt(0)
+
+
+def _inicio(doc, datos, titulo, util_mm, portada, indice=False, logos_tras_portada=False,
+            logos_arriba=True):
     p = datos["proyecto"]
     if portada:
         _portada(doc, datos, titulo, util_mm)
-        if logos_tras_portada:
+        if logos_tras_portada and logos_arriba:
             _fila_logos(doc, datos, util_mm)
-    else:
+    elif logos_arriba:
         _fila_logos(doc, datos, util_mm)
     if indice:
         _indice_word(doc)
@@ -673,9 +731,11 @@ def exportar_eett(datos: dict, ruta: str) -> None:
     doc = docx.Document()
     conf = datos[modelo.CLAVE_SSPP]["documentos"]["eett"]
     util = _preparar(doc, conf)
-    _inicio(doc, datos, "Especificaciones técnicas", util,
-            bool(datos[modelo.CLAVE_SSPP].get("portada", {}).get("eett")),
-            indice=bool(datos[modelo.CLAVE_SSPP].get("indice", {}).get("eett", True)))
+    portada = bool(datos[modelo.CLAVE_SSPP].get("portada", {}).get("eett"))
+    _encabezado_ratio(doc, datos, util, portada)          # el logo va en el encabezado de cada hoja
+    _inicio(doc, datos, "Especificaciones técnicas", util, portada,
+            indice=bool(datos[modelo.CLAVE_SSPP].get("indice", {}).get("eett", True)),
+            logos_arriba=False)
     for it in datos["items"]:
         if not (it.get("nombre") or it.get("descripcion") or it.get("imagenes")):
             continue

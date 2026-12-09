@@ -564,3 +564,19 @@ def test_gantt_doble_carta(tmp_path):
     import openpyxl
     gantt.generar_excel(d, str(tmp_path / "g.xlsx"))
     assert openpyxl.load_workbook(tmp_path / "g.xlsx").active.page_setup.paperSize == 3
+
+
+def test_eett_word_encabezado(tmp_path):
+    """v1.6.0: EETT en Word con encabezado de página (título + proyecto | línea | logo)."""
+    import docx
+    from sspp import modelo, word
+    d = modelo.proyecto_en_blanco()
+    d["proyecto"]["nombre"] = "Cancha Centenario"
+    d[modelo.CLAVE_SSPP]["encabezadoEett"] = "Especificaciones Técnicas Generales Estructura"
+    d["items"] = [{"codigo": "1", "nombre": "OBRAS PRELIMINARES", "descripcion": "x"}]
+    ruta = tmp_path / "e.docx"
+    word.exportar_eett(d, str(ruta))
+    enc = docx.Document(str(ruta)).sections[0].header
+    texto = enc.tables[0].cell(0, 0).text
+    assert "Especificaciones Técnicas Generales Estructura." in texto and "Cancha Centenario." in texto
+    assert modelo.encabezado_eett(modelo.proyecto_en_blanco()) == modelo.ENCABEZADO_EETT

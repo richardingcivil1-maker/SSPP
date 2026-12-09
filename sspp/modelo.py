@@ -45,6 +45,11 @@ def nuevo_id(prefijo: str = "it") -> str:
 # ---------------------------------------------------------------------------
 TITULO_PRESUPUESTO = "Presupuesto oficial estimativo"      # nombre real (decidido por Richard, v1.5.5)
 TITULO_PRESUPUESTO_ANTIGUO = "Presupuesto estimativo de obra"  # el que traía por defecto hasta v1.5.4
+ENCABEZADO_EETT = "Especificaciones Técnicas Generales"         # 1ª línea del encabezado de las EETT (v1.6.0)
+
+
+def encabezado_eett(datos: dict) -> str:
+    return (datos.get(CLAVE_SSPP, {}).get("encabezadoEett") or "").strip() or ENCABEZADO_EETT
 
 
 def titulo_presupuesto(datos: dict) -> str:
@@ -70,6 +75,7 @@ def config_sspp_por_defecto() -> dict:
         "mostrarUF": True,
         # Título del presupuesto (se puede cambiar en Datos y logos)
         "tituloPresupuesto": TITULO_PRESUPUESTO,
+        "encabezadoEett": ENCABEZADO_EETT,
     }
 
 
@@ -175,6 +181,7 @@ def normalizar(datos: dict) -> dict:
         cfg.setdefault("indice", copy.deepcopy(defecto["indice"]))
         cfg.setdefault("mostrarUF", True)
         cfg.setdefault("tituloPresupuesto", TITULO_PRESUPUESTO)
+        cfg.setdefault("encabezadoEett", ENCABEZADO_EETT)
         if (cfg.get("tituloPresupuesto") or "").strip() == TITULO_PRESUPUESTO_ANTIGUO:
             cfg["tituloPresupuesto"] = TITULO_PRESUPUESTO        # el título por defecto antiguo pasa al nuevo
         docs = cfg.setdefault("documentos", {})

@@ -466,3 +466,12 @@ a anexos…) y se puede cambiar.
 - Proyectos que tenían la Gantt en A3 pasan solos a doble carta al abrirlos (una sola vez; si después
   se elige A3 a mano, se respeta).
 - Pruebas: 31 automáticas (1 nueva).
+
+# v1.6.0 — Encabezado de las EETT en Word (09-12-2026)
+- Pedido de Richard (modelo de ejemplo de una consultora): encabezado de página en todas las hojas
+  (menos la portada): a la izquierda, en negrita cursiva y centrado, el título del documento y el
+  nombre del proyecto; una línea vertical gris; a la derecha el logo cargado en Datos y logos (el 1°).
+- Nuevo campo en Datos y logos: "Encabezado de las EETT" (por defecto "Especificaciones Técnicas
+  Generales"; ej. "... Generales Estructura").
+- La fila de logos de arriba de la primera hoja se quita (el logo ya va en el encabezado). La portada no cambia.
+- Pruebas: 32 automáticas (1 nueva).

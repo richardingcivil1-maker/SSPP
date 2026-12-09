@@ -533,12 +533,17 @@ class VentanaPrincipal(QMainWindow):
         self.ed_titulo_pres = QLineEdit()
         self.ed_titulo_pres.setPlaceholderText(modelo.TITULO_PRESUPUESTO)
         self.ed_titulo_pres.setToolTip("Título que aparece en la portada y en la primera hoja del presupuesto")
+        self.ed_enc_eett = QLineEdit()
+        self.ed_enc_eett.setPlaceholderText(modelo.ENCABEZADO_EETT)
+        self.ed_enc_eett.setToolTip("Primera línea del encabezado de las EETT en Word (la segunda es el nombre del "
+                                    "proyecto). Ej.: Especificaciones Técnicas Generales Estructura")
         for etiqueta, campo in (("Nombre del proyecto:", self.ed_nombre), ("Mandante:", self.ed_mandante),
                                 ("Fecha:", self.ed_fecha), ("Profesional / proyectista:", self.ed_prof),
                                 ("N° contrato:", self.ed_contrato), ("Región:", self.ed_region),
                                 ("Provincia:", self.ed_provincia), ("Comuna:", self.ed_comuna),
                                 ("Ubicación:", self.ed_ubicacion), ("Versión:", self.ed_version),
                                 ("Título del presupuesto:", self.ed_titulo_pres),
+                                ("Encabezado de las EETT:", self.ed_enc_eett),
                                 ("Gastos generales (%):", self.sp_gg), ("Utilidades (%):", self.sp_ut),
                                 ("IVA (%):", self.sp_iva), ("Monto disponible ($):", self.ed_monto),
                                 ("Valor UF ($):", self.ed_uf), ("Fecha del valor UF:", self.ed_fecha_uf),
@@ -550,6 +555,7 @@ class VentanaPrincipal(QMainWindow):
         self.ed_fecha.dateChanged.connect(self._leer_proyecto)
         self.ed_uf.textEdited.connect(self._leer_proyecto)
         self.ed_titulo_pres.textEdited.connect(self._leer_proyecto)
+        self.ed_enc_eett.textEdited.connect(self._leer_proyecto)
         self.ed_fecha_uf.dateChanged.connect(self._leer_proyecto)
         self.chk_uf.toggled.connect(self._fijar_uf)
         for sp in (self.sp_gg, self.sp_ut, self.sp_iva):
@@ -848,6 +854,7 @@ class VentanaPrincipal(QMainWindow):
                           ("version", self.ed_version)):
             ed.setText(p.get(clave) or "")
         self.ed_titulo_pres.setText(modelo.titulo_presupuesto(self.datos))
+        self.ed_enc_eett.setText(modelo.encabezado_eett(self.datos))
         portada = self.datos[modelo.CLAVE_SSPP].get("portada", {})
         self.chk_portada_eett.setChecked(bool(portada.get("eett")))
         self.chk_portada_pres.setChecked(bool(portada.get("presupuesto")))
@@ -895,6 +902,7 @@ class VentanaPrincipal(QMainWindow):
         p["valorUF"] = uf if uf and uf > 0 else None
         p["fechaUF"] = self.ed_fecha_uf.date().toString("yyyy-MM-dd")
         self.datos[modelo.CLAVE_SSPP]["tituloPresupuesto"] = self.ed_titulo_pres.text().strip() or modelo.TITULO_PRESUPUESTO
+        self.datos[modelo.CLAVE_SSPP]["encabezadoEett"] = self.ed_enc_eett.text().strip() or modelo.ENCABEZADO_EETT
         self._marcar(agrupar=True)
 
     # ----- logo
