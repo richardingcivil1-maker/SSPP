@@ -2,7 +2,7 @@
 
 Son íconos de línea de Tabler Icons (licencia MIT, ver recursos/iconos/LICENSE-tabler.txt),
 guardados como archivos SVG dentro de SSPP: funcionan sin internet. Se pintan del mismo
-color que el texto del botón (gris azulado normal, blanco en la sección activa).
+color que el texto del botón (rosado claro normal, blanco en la sección activa).
 """
 
 from __future__ import annotations
@@ -51,7 +51,7 @@ def _pixmap(nombre: str, color: str, lado: int, girar: bool, escala: float = 2.0
     return pm
 
 
-def icono_seccion(texto: str, color_normal: str = "#C9D5E3", color_activo: str = "#FFFFFF") -> QIcon:
+def icono_seccion(texto: str, color_normal: str = "#E8CFCF", color_activo: str = "#FFFFFF") -> QIcon:
     """Ícono para un botón de la barra lateral (vacío si no se encuentra el archivo)."""
     nombre, girar = SECCIONES.get(texto, (None, False))
     icono = QIcon()

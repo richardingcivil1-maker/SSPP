@@ -1,17 +1,17 @@
 """Colores y hoja de estilo (QSS) de la interfaz — Opción A, barra lateral."""
 
-AZUL_BARRA = "#14273D"
-AZUL_BARRA_ACTIVO = "#23405F"
-AZUL_CAJA = "#1C3450"
-ACENTO = "#0E7490"        # verde azulado (botón principal)
-ACENTO_SUAVE = "#E6F2F5"
+AZUL_BARRA = "#3D1214"        # rojo oscuro (barra lateral)
+AZUL_BARRA_ACTIVO = "#6B1F22"
+AZUL_CAJA = "#521A1D"
+ACENTO = "#B91C1C"        # rojo (botón principal)
+ACENTO_SUAVE = "#FBEAEA"
 NARANJO = "#F59E0B"
-FONDO = "#F4F6F9"
-BORDE = "#DDE3EA"
+FONDO = "#F7F4F4"
+BORDE = "#E6DCDC"
 TEXTO = "#1B2430"
 TEXTO_SUAVE = "#5B6B7D"
-TITULO_N0 = "#EEF3F8"     # fila de capítulo
-TITULO_N1 = "#F6F8FB"     # fila de subcapítulo
+TITULO_N0 = "#F8ECEC"     # fila de capítulo
+TITULO_N1 = "#FBF6F6"     # fila de subcapítulo
 SELECCION = "#FFF2D6"     # fila seleccionada (naranjo muy claro)
 
 QSS = f"""
@@ -23,18 +23,18 @@ QStatusBar {{ background: #FFFFFF; border-top: 1px solid {BORDE}; color: {TEXTO_
 
 /* ---------- barra lateral ---------- */
 #barra {{ background: {AZUL_BARRA}; }}
-#barra QLabel {{ color: #C9D5E3; background: transparent; }}
+#barra QLabel {{ color: #E8CFCF; background: transparent; }}
 #marca {{ color: #FFFFFF; font-size: 13pt; font-weight: 700; }}
-#submarca {{ color: #93A7BE; font-size: 8.5pt; }}
-#seccion {{ color: #8A9DB3; font-size: 8pt; letter-spacing: 1px; }}
+#submarca {{ color: #C9A0A0; font-size: 8.5pt; }}
+#seccion {{ color: #B98E8E; font-size: 8pt; letter-spacing: 1px; }}
 QPushButton#nav {{
-    color: #C9D5E3; background: transparent; border: 0; border-radius: 8px;
+    color: #E8CFCF; background: transparent; border: 0; border-radius: 8px;
     padding: 10px 12px; text-align: left; font-size: 10pt;
 }}
-QPushButton#nav:hover {{ background: #1B324D; color: #FFFFFF; }}
+QPushButton#nav:hover {{ background: #561A1D; color: #FFFFFF; }}
 QPushButton#nav:checked {{ background: {AZUL_BARRA_ACTIVO}; color: #FFFFFF; font-weight: 600; }}
 #cajaTotal {{ background: {AZUL_CAJA}; border-radius: 10px; }}
-#cajaTotal QLabel#totalEtiqueta {{ color: #93A7BE; font-size: 8.5pt; }}
+#cajaTotal QLabel#totalEtiqueta {{ color: #C9A0A0; font-size: 8.5pt; }}
 #cajaTotal QLabel#totalValor {{ color: #FFFFFF; font-size: 14pt; font-weight: 700; }}
 #cajaTotal QLabel#totalOk {{ color: #7DD3A8; font-size: 8.5pt; }}
 #cajaTotal QLabel#totalMal {{ color: #FCA5A5; font-size: 8.5pt; }}
@@ -54,9 +54,9 @@ QPushButton:disabled, QToolButton:disabled {{ color: #9AA6B2; background: #F4F6F
 QPushButton#primario, QToolButton#primario {{
     background: {ACENTO}; color: #FFFFFF; border: 0; font-weight: 600; padding: 7px 16px;
 }}
-QPushButton#primario:hover, QToolButton#primario:hover {{ background: #0B5F75; }}
+QPushButton#primario:hover, QToolButton#primario:hover {{ background: #991B1B; }}
 QToolButton::menu-indicator {{ image: none; width: 0; }}
-QPushButton#suave {{ background: {ACENTO_SUAVE}; color: #0E5466; border: 0; font-weight: 600; }}
+QPushButton#suave {{ background: {ACENTO_SUAVE}; color: #8B1A1A; border: 0; font-weight: 600; }}
 QPushButton#gris {{ background: #F1F3F6; border: 0; }}
 QPushButton#gris:hover {{ background: #E6EAEF; }}
 

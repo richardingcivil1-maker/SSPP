@@ -54,8 +54,8 @@ class CuadriculaTabla(QWidget):
             for c in range(self.COLS):
                 rect = QRect(6 + c * self.LADO, 6 + r * self.LADO, self.LADO - 3, self.LADO - 3)
                 activa = r < r_sel and c < c_sel
-                p.fillRect(rect, QColor("#CFE6EC" if activa else "#FFFFFF"))
-                p.setPen(QColor("#0E7490" if activa else "#B8C2CC"))
+                p.fillRect(rect, QColor("#F5D0D0" if activa else "#FFFFFF"))
+                p.setPen(QColor("#B91C1C" if activa else "#B8C2CC"))
                 p.drawRect(rect)
         p.setPen(QColor("#1B2430"))
         txt = f"{r_sel} × {max(2, c_sel)}  (filas × columnas)" if r_sel else "Elige el tamaño de la tabla"
