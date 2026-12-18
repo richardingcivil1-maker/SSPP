@@ -680,7 +680,7 @@ def exportar_presupuesto(datos: dict, ruta: str, sin_precios: bool = False) -> N
         _portada(doc, datos, titulo, util)
     _encabezado_presupuesto(doc, datos, titulo, util)
 
-    items = [i for i in datos["items"] if modelo.es_codigo_numerico(i.get("codigo"))]
+    items = modelo.items_presupuesto(datos["items"])
     t = doc.add_table(rows=1, cols=6)
     t.style = "Table Grid"
     for k, txt in enumerate(("ITEM", "DESCRIPCIÓN", "UNIDAD", "CANT. OBRAS\nCONTRAT.", "PRECIO\nUNITARIO ($)",

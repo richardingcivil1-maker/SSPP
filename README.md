@@ -127,6 +127,7 @@ copiadas desde Excel con columnas: código, designación, unidad, cantidad, P.U.
 
 - Solo los códigos numéricos (`1`, `1.1`, `1.1.1`…) entran al presupuesto.
   Los códigos con letra (`A`, `A.1`…) son generalidades y solo salen en las EETT.
+  Los códigos en números romanos (`IV`, `IV.1`…) con cantidad y precio sí suman al presupuesto (vienen así a veces desde SIGO).
 - Una fila sin cantidad o sin precio unitario es un título de capítulo.
 - Valor neto = Σ (cantidad × P.U.)
 - Gastos generales = neto × %GG · Utilidades = neto × %Util.

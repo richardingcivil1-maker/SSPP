@@ -580,3 +580,17 @@ def test_eett_word_encabezado(tmp_path):
     texto = enc.tables[0].cell(0, 0).text
     assert "Especificaciones Técnicas Generales Estructura." in texto and "Cancha Centenario." in texto
     assert modelo.encabezado_eett(modelo.proyecto_en_blanco()) == modelo.ENCABEZADO_EETT
+
+
+def test_partida_con_codigo_romano_suma():
+    """Desde SIGO puede venir 'IV Recepción de obras' con precio: debe sumar y verse."""
+    d = modelo.proyecto_en_blanco()
+    d["proyecto"].update(ggPct=0, utPct=0, ivaPct=0)
+    a = modelo.item_en_blanco("1", "Obras")
+    b = modelo.item_en_blanco("1.1", "Excavación"); b.update(cantidad=2, valorUnitario=1000)
+    c = modelo.item_en_blanco("IV", "RECEPCIÓN DE OBRAS"); c.update(unidad="UN", cantidad=1, valorUnitario=450000)
+    g = modelo.item_en_blanco("A", "Generalidades")
+    d["items"] = [g, a, b, c]
+    assert modelo.totales(d)["neto"] == 452000
+    assert c in modelo.items_presupuesto(d["items"])
+    assert g not in modelo.items_presupuesto(d["items"])

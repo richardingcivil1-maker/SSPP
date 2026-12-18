@@ -294,10 +294,40 @@ def es_codigo_numerico(codigo) -> bool:
     return bool(_RE_NUMERICO.match(str(codigo or "").strip()))
 
 
+_RE_ROMANO = re.compile(r"^[IVXLCDM]+(\.\d+)*$")
+
+
+def es_codigo_romano(codigo) -> bool:
+    """'IV', 'II.1' -> True (capítulos en números romanos, como a veces vienen de SIGO)."""
+    return bool(_RE_ROMANO.match(str(codigo or "").strip().upper()))
+
+
+def en_presupuesto(it: dict, items: list[dict] | None = None) -> bool:
+    """¿Esta fila va al presupuesto (y suma)?
+    - Código numérico ('1', '4.1'): sí, como siempre.
+    - Código en número romano ('IV', 'IV.1') con cantidad y precio: sí
+      (p. ej. 'IV Recepción de obras' importada desde SIGO).
+    - Título romano sin precio: solo si dentro de su bloque hay partidas con precio.
+    - Generalidades con letra ('A', 'A.1'): no, solo salen en las EETT."""
+    cod = str(it.get("codigo") or "").strip()
+    if es_codigo_numerico(cod):
+        return True
+    if not es_codigo_romano(cod):
+        return False
+    if es_partida(it):
+        return True
+    pref = cod + "."
+    return any(es_partida(i) and str(i.get("codigo") or "").strip().startswith(pref) for i in (items or []))
+
+
+def items_presupuesto(items: list[dict]) -> list[dict]:
+    return [i for i in items if en_presupuesto(i, items)]
+
+
 def nivel(codigo) -> int:
-    """Profundidad según los puntos del código: '2' -> 0, '2.1' -> 1, '2.1.3' -> 2."""
+    """Profundidad según los puntos del código: '2' -> 0, '2.1' -> 1, '2.1.3' -> 2 (también 'IV.1' -> 1)."""
     c = str(codigo or "").strip()
-    if _RE_NUMERICO.match(c):
+    if _RE_NUMERICO.match(c) or es_codigo_romano(c):
         return c.count(".")
     return 0
 
@@ -330,8 +360,7 @@ def totales(datos: dict) -> dict:
     """Valor neto -> + GG -> + Utilidades -> + IVA (mismo orden que SIGO).
     GG y utilidades se calculan sobre el valor neto; el IVA sobre el subtotal."""
     p = datos["proyecto"]
-    neto = sum(total_item(it) or 0 for it in datos["items"]
-               if es_codigo_numerico(it.get("codigo")))
+    neto = sum(total_item(it) or 0 for it in datos["items"] if en_presupuesto(it))
     gg = neto * float(p.get("ggPct") or 0) / 100
     ut = neto * float(p.get("utPct") or 0) / 100
     sub1 = neto + gg
