@@ -66,7 +66,7 @@ class DialogoHoja(QDialog):
         lay.addLayout(form)
 
         self.lbl_res = QLabel()
-        self.lbl_res.setStyleSheet("color:#7F1D1D; font-weight:bold; padding:6px 0;")
+        self.lbl_res.setStyleSheet("color:#1F3A5F; font-weight:bold; padding:6px 0;")
         lay.addWidget(self.lbl_res)
 
         botones = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
