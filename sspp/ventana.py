@@ -1981,7 +1981,7 @@ def _html_presupuesto(datos):
     items = datos["items"]
     filas = []
     for it in items:
-        if not modelo.es_codigo_numerico(it.get("codigo")):
+        if not modelo.en_presupuesto(it, datos["items"]):
             continue
         nv = modelo.nivel(it["codigo"])
         nombre = "&nbsp;" * (nv * 4) + escape(it.get("nombre", ""))

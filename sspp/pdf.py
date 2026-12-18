@@ -362,7 +362,7 @@ def generar_presupuesto(datos: dict, ruta: str, registro: dict | None = None, si
     estilos_fila = []
     items = datos["items"]
     for it in items:
-        if not modelo.es_codigo_numerico(it.get("codigo")):
+        if not modelo.en_presupuesto(it, datos["items"]):
             continue
         nv = modelo.nivel(it["codigo"])
         sangria = "&nbsp;" * (nv * 3)

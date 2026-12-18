@@ -44,8 +44,9 @@ def fijar_rango(it: dict, inicio, duracion) -> None:
 
 
 def filas_gantt(datos: dict) -> list[dict]:
-    """Partidas con código numérico, en orden (como el modelo)."""
-    return [it for it in datos["items"] if numeracion.partes(it.get("codigo"))]
+    """Filas del presupuesto, en orden (como el modelo): códigos numéricos y
+    partidas con precio aunque su código sea letra o romano (p. ej. 'IV')."""
+    return modelo.items_presupuesto(datos["items"])
 
 
 def total_semanas(datos: dict) -> int:

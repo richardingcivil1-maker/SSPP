@@ -84,7 +84,7 @@ def exportar_presupuesto(datos: dict, ruta: str, sin_precios: bool = False) -> N
     r = cab + 1
     primera = r
     for it in datos["items"]:
-        if not modelo.es_codigo_numerico(it.get("codigo")):
+        if not modelo.en_presupuesto(it, datos["items"]):
             continue
         nv = modelo.nivel(it["codigo"])
         ws.cell(r, 1, it["codigo"])
